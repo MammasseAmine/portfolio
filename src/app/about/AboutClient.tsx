@@ -50,12 +50,17 @@ interface AboutClientProps {
 }
 
 export default function AboutClient({ sanityData, statsData, realmsData }: AboutClientProps) {
-    const aboutImages = [
-        '/images/aboutme1.jpg',
-        '/images/aboutme2.jpg',
-        '/images/aboutme3.jpg',
-        '/images/aboutme4.jpg',
-    ];
+   const aboutImages = [
+    '/images/aboutme/1.jpg',
+    '/images/aboutme/2.jpg',
+    '/images/aboutme/3.jpg',
+    '/images/aboutme/4.jpg',
+    '/images/aboutme/5.jpg',
+    '/images/aboutme/6.jpg',
+    '/images/aboutme/7.jpg',
+    '/images/aboutme/8.jpg',
+
+];
 
     const realms = [
         {
