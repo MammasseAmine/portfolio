@@ -206,7 +206,7 @@ const ServiceItem = ({
                                 {service.subCategories?.[activeSubTab].items.map((item, idx) => {
                                     const isResponsiveWebsite = item === "Full Responsive Website (Mobile + Tablet + Desktop)";
                                     const contactLink = isResponsiveWebsite
-                                        ? `/contact?subject=Full Responsive Website&message=${encodeURIComponent("Hi, I'm interested in building a full responsive website. Could we discuss the details? WhatsApp: [Please input your WhatsApp number here for faster communication]")}`
+                                        ? `/contact?subject=Full Responsive Website&message=${encodeURIComponent("Hi, I'm interested in building a full responsive website. Could we discuss the details? WhatsApp: [Please enter your WhatsApp number here to enable faster and more efficient communication]")}`
                                         : `/contact?subject=${encodeURIComponent(item)}`;
 
                                     return (

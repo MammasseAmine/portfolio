@@ -18,6 +18,31 @@ export default defineType({
             description: 'The main subtitle text in the Hero section (e.g. "AI & Data Science Engineer...")',
         }),
         defineField({
+            name: 'cv',
+            title: 'CV (PDF)',
+            type: 'file',
+            options: { accept: 'application/pdf' },
+            description: 'Optional replacement PDF. If empty, the homepage downloads the CV from public/PDF.',
+        }),
+        defineField({
+            name: 'github_url',
+            title: 'GitHub Profile URL',
+            type: 'url',
+            validation: (Rule) => Rule.uri({ scheme: ['http', 'https'] }),
+        }),
+        defineField({
+            name: 'linkedin_url',
+            title: 'LinkedIn Profile URL',
+            type: 'url',
+            validation: (Rule) => Rule.uri({ scheme: ['http', 'https'] }),
+        }),
+        defineField({
+            name: 'email_address',
+            title: 'Gmail Address',
+            type: 'string',
+            validation: (Rule) => Rule.email(),
+        }),
+        defineField({
             name: 'About_text',
             title: 'About Me Text',
             type: 'text',
