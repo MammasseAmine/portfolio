@@ -24,7 +24,7 @@ export default async function Hero() {
 
                 <div className="flex gap-4">
                     <Link
-                        href="#contact"
+                        href="/contact"
                         className="px-8 py-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition-all shadow-lg hover:shadow-indigo-500/25"
                     >
                         Get In Touch
