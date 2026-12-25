@@ -3,13 +3,55 @@
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import styles from "./education.module.css";
+import { client } from "@/sanity/client";
 
 import { FaGraduationCap, FaUniversity } from "react-icons/fa";
+
+type AcademicEntry = {
+    _id: string;
+    degree: string;
+    institution: string;
+    period: string;
+    description: string;
+    tags?: string[];
+    sortOrder: number;
+};
+
+const fallbackEducation: AcademicEntry[] = [
+    {
+        _id: "phd",
+        degree: "PhD in Artificial Intelligence & Data Science",
+        institution: "ESTIN",
+        period: "2023 - Present",
+        description: "Advanced NLP, Large Language Models (LLMs), and Deep Learning Architectures.",
+        tags: ["Research", "NLP", "Deep Learning"],
+        sortOrder: 1,
+    },
+    {
+        _id: "masters",
+        degree: "Master's degree in Software Engineering",
+        institution: "Abderrahmane Mira University of B\u00e9ja\u00efa",
+        period: "2020 - 2022",
+        description: "Advanced software development methodologies, architectural patterns, and engineering principles.",
+        tags: ["Software Eng", "Software Engineering", "System Arch"],
+        sortOrder: 2,
+    },
+    {
+        _id: "bachelors",
+        degree: "Bachelor's degree in Computer Science",
+        institution: "Abderrahmane Mira University of B\u00e9ja\u00efa",
+        period: "2017 - 2020",
+        description: "Foundational concepts in computer science, algorithms, data structures, and mathematics.",
+        tags: ["Computer Science", "Algorithms", "Mathematics"],
+        sortOrder: 3,
+    },
+];
 
 export default function EducationPage() {
     const timelineRef = useRef<HTMLDivElement>(null);
     const progressRef = useRef<HTMLDivElement>(null);
     const [activeNodes, setActiveNodes] = useState<boolean[]>([false, false, false]);
+    const [educationEntries, setEducationEntries] = useState<AcademicEntry[]>(fallbackEducation);
     const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
     useEffect(() => {
@@ -40,11 +82,9 @@ export default function EducationPage() {
             progressRef.current.style.height = progress + "%";
 
             // Activate nodes based on progress
-            const newActiveNodes = [
-                progress > 25,
-                progress > 50,
-                progress > 75,
-            ];
+            const newActiveNodes = educationEntries.map(
+                (_, index) => progress > ((index + 1) / (educationEntries.length + 1)) * 100
+            );
             setActiveNodes(newActiveNodes);
         };
 
@@ -88,6 +128,26 @@ export default function EducationPage() {
             window.removeEventListener("scroll", handleScroll);
             window.removeEventListener("mousemove", handleMouseMove);
             observer.disconnect();
+        };
+    }, [educationEntries]);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        client.fetch<AcademicEntry[]>(
+            '*[_type == "education"] | order(sortOrder asc){_id, degree, institution, period, description, tags, sortOrder}'
+        )
+            .then((entries) => {
+                if (!cancelled && entries.length > 0) {
+                    setEducationEntries(entries);
+                }
+            })
+            .catch((error) => {
+                console.error("Unable to load Academic Journey from Sanity.", error);
+            });
+
+        return () => {
+            cancelled = true;
         };
     }, []);
 
@@ -178,116 +238,49 @@ export default function EducationPage() {
                     <div className={styles.timelineLine} />
                     <div ref={progressRef} className={styles.timelineProgress} />
 
-                    {/* Education Item 1 - PhD */}
-                    <div className={`${styles.eduItem} relative mb-16 md:mb-24 ${styles.reveal}`}>
-                        <div className={`${styles.timelineNode} ${activeNodes[0] ? "active" : ""}`} />
-                        <div className="grid md:grid-cols-2 gap-8 items-center">
-                            <div
-                                className={`md:text-right ${styles.eduCard} ${styles.glowBorder} p-6 rounded-xl md:mr-[60px]`}
-                                onMouseMove={(e) => handleCardMouseMove(e, e.currentTarget)}
-                                onMouseLeave={(e) => handleCardMouseLeave(e.currentTarget)}
-                            >
-                                <div className={styles.connector} />
-                                <div className="text-cyan-400 text-sm font-bold tracking-wider mb-2">
-                                    2023 - Present
-                                </div>
-                                <h3 className="text-2xl font-bold mb-2 text-white">PhD in Artificial Intelligence & Data Science</h3>
-                                <div className="text-purple-400 font-semibold mb-3 flex items-center md:justify-end gap-2">
-                                    <FaUniversity className="text-lg" />
-                                    <span>ESTIN</span>
-                                </div>
-                                <p className="text-gray-400 text-sm leading-relaxed mb-4">
-                                    Advanced NLP, Large Language Models (LLMs), and Deep Learning Architectures.
-                                </p>
-                                <div className="flex flex-wrap gap-2 md:justify-end">
-                                    <span className="px-3 py-1 text-xs border border-cyan-500/30 rounded-full text-cyan-300 bg-cyan-500/10">
-                                        Research
-                                    </span>
-                                    <span className="px-3 py-1 text-xs border border-purple-500/30 rounded-full text-purple-300 bg-purple-500/10">
-                                        NLP
-                                    </span>
-                                    <span className="px-3 py-1 text-xs border border-pink-500/30 rounded-full text-pink-300 bg-pink-500/10">
-                                        Deep Learning
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="hidden md:block" />
-                        </div>
-                    </div>
+                    {educationEntries.map((entry, index) => {
+                        const isLeft = index % 2 === 0;
 
-                    {/* Education Item 2 - State Engineer */}
-                    <div className={`${styles.eduItem} relative mb-16 md:mb-24 ${styles.reveal}`}>
-                        <div className={`${styles.timelineNode} ${activeNodes[1] ? "active" : ""}`} />
-                        <div className="grid md:grid-cols-2 gap-8 items-center">
-                            <div className="hidden md:block" />
-                            <div
-                                className={`${styles.eduCard} ${styles.glowBorder} p-6 rounded-xl md:ml-[60px]`}
-                                onMouseMove={(e) => handleCardMouseMove(e, e.currentTarget)}
-                                onMouseLeave={(e) => handleCardMouseLeave(e.currentTarget)}
-                            >
-                                <div className={styles.connector} />
-                                <div className="text-cyan-400 text-sm font-bold tracking-wider mb-2">
-                                    2020 - 2022
-                                </div>
-                                <h3 className="text-2xl font-bold mb-2 text-white">
-                                    Master's degree in Software Engineering
-                                </h3>
-                                <div className="text-purple-400 font-semibold mb-3 flex items-center gap-2">
-                                    <FaUniversity className="text-lg" />
-                                    <span>Abderrahmane Mira University of Béjaïa</span>
-                                </div>
-                                <p className="text-gray-400 text-sm leading-relaxed mb-4">
-                                    Advanced software development methodologies, architectural patterns, and engineering principles.
-                                </p>
-                                <div className="flex flex-wrap gap-2">
-                                    <span className="px-3 py-1 text-xs border border-cyan-500/30 rounded-full text-cyan-300 bg-cyan-500/10">
-                                        Software Eng
-                                    </span>
-                                    <span className="px-3 py-1 text-xs border border-purple-500/30 rounded-full text-purple-300 bg-purple-500/10">
-                                        Software Engineering
-                                    </span>
-                                    <span className="px-3 py-1 text-xs border border-pink-500/30 rounded-full text-pink-300 bg-pink-500/10">
-                                        System Arch
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Education Item 3 - Baccalaureate */}
-                    <div className={`${styles.eduItem} relative mb-16 md:mb-24 ${styles.reveal}`}>
-                        <div className={`${styles.timelineNode} ${activeNodes[2] ? "active" : ""}`} />
-                        <div className="grid md:grid-cols-2 gap-8 items-center">
-                            <div
-                                className={`md:text-right ${styles.eduCard} ${styles.glowBorder} p-6 rounded-xl md:mr-[60px]`}
-                                onMouseMove={(e) => handleCardMouseMove(e, e.currentTarget)}
-                                onMouseLeave={(e) => handleCardMouseLeave(e.currentTarget)}
-                            >
-                                <div className={styles.connector} />
-                                <div className="text-cyan-400 text-sm font-bold tracking-wider mb-2">2017 - 2020</div>
-                                <h3 className="text-2xl font-bold mb-2 text-white">Bachelor's degree in Computer Science</h3>
-                                <div className="text-purple-400 font-semibold mb-3 flex items-center md:justify-end gap-2">
-                                    <FaUniversity className="text-lg" />
-                                    <span>Abderrahmane Mira University of Béjaïa</span>
-                                </div>
-                                <p className="text-gray-400 text-sm leading-relaxed mb-4">
-                                    Foundational concepts in computer science, algorithms, data structures, and mathematics.
-                                </p>
-                                <div className="flex flex-wrap gap-2 md:justify-end">
-                                    <span className="px-3 py-1 text-xs border border-cyan-500/30 rounded-full text-cyan-300 bg-cyan-500/10">
-                                        Computer Science
-                                    </span>
-                                    <span className="px-3 py-1 text-xs border border-purple-500/30 rounded-full text-purple-300 bg-purple-500/10">
-                                        Algorithms
-                                    </span>
-                                    <span className="px-3 py-1 text-xs border border-pink-500/30 rounded-full text-pink-300 bg-pink-500/10">
-                                        Mathematics
-                                    </span>
+                        return (
+                            <div key={entry._id} className={`${styles.eduItem} relative mb-16 md:mb-24 ${styles.reveal}`}>
+                                <div className={`${styles.timelineNode} ${activeNodes[index] ? "active" : ""}`} />
+                                <div className="grid md:grid-cols-2 gap-8 items-center">
+                                    {!isLeft && <div className="hidden md:block" />}
+                                    <div
+                                        className={`${isLeft ? "md:text-right md:mr-[60px]" : "md:ml-[60px]"} ${styles.eduCard} ${styles.glowBorder} p-6 rounded-xl`}
+                                        onMouseMove={(event) => handleCardMouseMove(event, event.currentTarget)}
+                                        onMouseLeave={(event) => handleCardMouseLeave(event.currentTarget)}
+                                    >
+                                        <div className={styles.connector} />
+                                        <div className="text-cyan-400 text-sm font-bold tracking-wider mb-2">
+                                            {entry.period}
+                                        </div>
+                                        <h3 className="text-2xl font-bold mb-2 text-white">{entry.degree}</h3>
+                                        <div className={`text-purple-400 font-semibold mb-3 flex items-center gap-2 ${isLeft ? "md:justify-end" : ""}`}>
+                                            <FaUniversity className="text-lg" />
+                                            <span>{entry.institution}</span>
+                                        </div>
+                                        <p className="text-gray-400 text-sm leading-relaxed mb-4">
+                                            {entry.description}
+                                        </p>
+                                        {entry.tags?.length ? (
+                                            <div className={`flex flex-wrap gap-2 ${isLeft ? "md:justify-end" : ""}`}>
+                                                {entry.tags.map((tag) => (
+                                                    <span
+                                                        key={tag}
+                                                        className="px-3 py-1 text-xs border border-cyan-500/30 rounded-full text-cyan-300 bg-cyan-500/10"
+                                                    >
+                                                        {tag}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                    {isLeft && <div className="hidden md:block" />}
                                 </div>
                             </div>
-                            <div className="hidden md:block" />
-                        </div>
-                    </div>
+                        );
+                    })}
                 </div>
 
                 {/* Decorative Footer */}
